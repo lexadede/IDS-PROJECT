@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>IDS Dashboard</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { 
+            background: #f8f9fc; 
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .navbar { 
+            background: #2c3e50 !important; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .navbar-brand { 
+            color: white !important; 
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+        .nav-link { color: rgba(255,255,255,0.8) !important; }
+        .nav-link:hover { color: white !important; }
+        .nav-link.active { color: white !important; font-weight: 600; }
+        
+        .stat-card { 
+            background: white; 
+            border-radius: 15px; 
+            padding: 25px; 
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid #3498db;
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card h2 { 
+            font-size: 2.5rem; 
+            font-weight: 700; 
+            margin-top: 10px;
+            color: #2c3e50;
+        }
+        
+        .event-item {
+            background: white;
+            border-left: 5px solid #ddd;
+            margin-bottom: 15px;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            transition: all 0.2s;
+        }
+        .event-item:hover { background: #fef9e7; }
+        .event-item.high { border-left-color: #e74c3c; }
+        .event-item.medium { border-left-color: #f39c12; }
+        
+        .badge-high { 
+            background: #e74c3c; 
+            color: white; 
+            padding: 6px 12px; 
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-medium { 
+            background: #f39c12; 
+            color: white; 
+            padding: 6px 12px; 
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .btn-scan { 
+            background: #27ae60; 
+            color: white; 
+            border: none; 
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .btn-scan:hover { 
+            background: #219a52; 
+            transform: scale(1.02);
+            color: white;
+        }
+        .btn-refresh { 
+            background: #3498db; 
+            color: white; 
+            border: none; 
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-left: 10px;
+        }
+        .btn-refresh:hover { 
+            background: #2980b9; 
+            color: white;
+        }
+        
+        .footer {
+            margin-top: 50px;
+            padding: 20px;
+            color: #7f8c8d;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                🛡️ Log Monitoring & IDS
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link active" href="/">Dashboard</a>
+                <a class="nav-link" href="/alerts">Alerts</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5">
+        <!-- Control Panel -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-4">
+                            <span style="background: #3498db; color: white; padding: 8px 15px; border-radius: 8px;">
+                                🎮 CONTROL PANEL
+                            </span>
+                        </h4>
+                        <div class="d-flex">
+                            <button id="scanBtn" class="btn-scan">
+                                🔍 Scan Logs Now
+                            </button>
+                            <button id="refreshBtn" class="btn-refresh">
+                                🔄 Refresh Dashboard
+                            </button>
+                        </div>
+                        <div id="scanStatus" class="mt-3 text-muted"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="row mb-5">
+            <div class="col-md-4 mb-3">
+                <div class="stat-card">
+                    <div class="d-flex align-items-center">
+                        <div style="background: #e8f4fd; padding: 15px; border-radius: 12px;">
+                            <span style="font-size: 2rem;">📊</span>
+                        </div>
+                        <div class="ms-3">
+                            <h6 class="text-muted mb-1">Total Events</h6>
+                            <h2 id="totalEvents">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card" style="border-left-color: #e74c3c;">
+                    <div class="d-flex align-items-center">
+                        <div style="background: #fdeded; padding: 15px; border-radius: 12px;">
+                            <span style="font-size: 2rem;">⚠️</span>
+                        </div>
+                        <div class="ms-3">
+                            <h6 class="text-muted mb-1">High Severity</h6>
+                            <h2 id="highSeverity">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="stat-card" style="border-left-color: #f39c12;">
+                    <div class="d-flex align-items-center">
+                        <div style="background: #fef5e7; padding: 15px; border-radius: 12px;">
+                            <span style="font-size: 2rem;">🔔</span>
+                        </div>
+                        <div class="ms-3">
+                            <h6 class="text-muted mb-1">Unread Alerts</h6>
+                            <h2 id="unreadAlerts">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Events -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white p-4">
+                        <h4 class="mb-0">
+                            <span style="background: #2c3e50; color: white; padding: 8px 15px; border-radius: 8px;">
+                                📋 RECENT SECURITY EVENTS
+                            </span>
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <div id="eventsList">
+                            <div class="text-center text-muted py-5">
+                                <span style="font-size: 3rem;">🔍</span>
+                                <h5 class="mt-3">No events detected yet</h5>
+                                <p>Click "Scan Logs Now" to start monitoring</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>APT3065 - Mid-Term Project | Alexis Adede | ID: 666737</p>
+        </div>
+    </div>
+
+    <script>
+        // Wait for page to load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboard();
+            
+            // Scan button click
+            document.getElementById('scanBtn').addEventListener('click', function() {
+                this.innerHTML = '⏳ Scanning...';
+                this.disabled = true;
+                document.getElementById('scanStatus').innerHTML = 'Scanning log file...';
+                
+                fetch('/api/scan')
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById('scanStatus').innerHTML = 
+                            `✅ Scan complete! Detected ${data.events_detected} events.`;
+                        loadDashboard();
+                    })
+                    .catch(error => {
+                        document.getElementById('scanStatus').innerHTML = 
+                            '❌ Error scanning logs. Check console.';
+                    })
+                    .finally(() => {
+                        this.innerHTML = '🔍 Scan Logs Now';
+                        this.disabled = false;
+                    });
+            });
+            
+            // Refresh button click
+            document.getElementById('refreshBtn').addEventListener('click', function() {
+                this.innerHTML = '⏳ Refreshing...';
+                loadDashboard();
+                setTimeout(() => {
+                    this.innerHTML = '🔄 Refresh Dashboard';
+                }, 500);
+            });
+            
+            // Auto refresh every 30 seconds
+            setInterval(loadDashboard, 30000);
+        });
+
+        // Load dashboard data
+        function loadDashboard() {
+            loadStats();
+            loadEvents();
+        }
+        
+        // Load statistics
+        function loadStats() {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('totalEvents').textContent = data.total_events || 0;
+                    document.getElementById('highSeverity').textContent = data.high_severity || 0;
+                    document.getElementById('unreadAlerts').textContent = data.unread_alerts || 0;
+                })
+                .catch(error => console.error('Error loading stats:', error));
+        }
+        
+        // Load events
+        function loadEvents() {
+            fetch('/api/events')
+                .then(response => response.json())
+                .then(events => {
+                    const container = document.getElementById('eventsList');
+                    
+                    if (!events || events.length === 0) {
+                        container.innerHTML = `
+                            <div class="text-center text-muted py-5">
+                                <span style="font-size: 3rem;">🔍</span>
+                                <h5 class="mt-3">No events detected yet</h5>
+                                <p>Click "Scan Logs Now" to start monitoring</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    let html = '';
+                    events.forEach(event => {
+                        const severityClass = event.severity || 'low';
+                        const timestamp = new Date(event.timestamp).toLocaleString();
+                        
+                        html += `
+                            <div class="event-item ${severityClass}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">
+                                        ${event.event_type || 'Security Event'}
+                                    </h5>
+                                    <span class="badge-${severityClass}">
+                                        ${event.severity ? event.severity.toUpperCase() : 'INFO'}
+                                    </span>
+                                </div>
+                                <p class="mt-3 mb-2">${event.description || 'No description'}</p>
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">
+                                        <strong>IP:</strong> ${event.source_ip || 'N/A'} 
+                                        ${event.username ? `| <strong>User:</strong> ${event.username}` : ''}
+                                    </small>
+                                    <small class="text-muted">
+                                        <strong>Time:</strong> ${timestamp}
+                                    </small>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    container.innerHTML = html;
+                })
+                .catch(error => console.error('Error loading events:', error));
+        }
+    </script>
+</body>
+</html>

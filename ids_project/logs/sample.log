@@ -1,0 +1,7 @@
+Apr 8 09:23:15 server sshd[1234]: Failed password for invalid user admin from 192.168.1.100 port 54321 ssh2
+Apr 8 09:23:20 server sshd[1234]: Failed password for john from 192.168.1.100 port 54322 ssh2
+Apr 8 09:23:25 server sshd[1234]: Failed password for john from 192.168.1.100 port 54323 ssh2
+Apr 8 09:23:30 server sshd[1234]: Failed password for john from 192.168.1.100 port 54324 ssh2
+Apr 8 09:23:35 server sshd[1234]: Failed password for john from 192.168.1.100 port 54325 ssh2
+Apr 8 09:23:40 server sshd[1234]: Failed password for john from 192.168.1.100 port 54326 ssh2
+Apr 8 22:31:05 server sshd[1267]: Invalid user root from 203.0.113.5 port 56789 ssh2
