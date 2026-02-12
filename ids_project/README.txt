@@ -6,13 +6,6 @@ ID: 666737
 Course: APT3065
 Date: Spring 2026
 
-
-SETUP INSTRUCTIONS (FOLLOW IN ORDER)
-
-
-STEP 1: Install Python
-
-
 Run the Application
 ----------------------------
 1. Open Command Prompt in project folder
@@ -65,5 +58,6 @@ SOLUTION:
 1. Click "Scan Logs Now" button
 2. Check if sample.log exists in logs folder
 3. Check database connection
+
 
 
